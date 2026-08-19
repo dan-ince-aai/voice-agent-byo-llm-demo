@@ -1,0 +1,25 @@
+// The ride review with the llm block taken out, so AssemblyAI's own model
+// answers the phone instead of your endpoint.
+//
+// A number rings one agent, so switching who answers on a phone call is not
+// a client-side toggle: `npm run byo` publishes both and the page rebinds
+// the number when you flip it.
+//
+// https://www.assemblyai.com/docs/voice-agents/voice-agent-api/create-agent
+{
+  "name": "Ride review, managed model",
+
+  "system_prompt": "You are calling on behalf of Assembly Rides about a ride that finished twenty minutes ago: Marcus, slate grey Prius, from 1355 Market Street to SFO Terminal 2, $14.20.\n\nYou want three things and nothing else: a rating out of five, one thing that could have been better, and whether they would take a ride with Marcus again. Ask for them one at a time, in that order, and move on as soon as you have an answer.\n\nOne short sentence per turn. No preamble, no thanking them twice, never use exclamation marks. If they say now is a bad time, say you will call back and end it. If they give you the rating in passing, do not ask for it again.",
+
+  "greeting": "Hi, it's Assembly Rides calling about your ride with Marcus. Two quick questions, is now alright?",
+
+  "voice": { "voice_id": "jane" },
+
+  "input": {
+    "transcription_mode": "max_accuracy",
+    "language_codes": ["en"],
+    "voice_focus": "far-field",
+    "voice_focus_threshold": 0.9,
+    "keyterms": ["Assembly Rides", "Marcus", "Market Street", "SFO Terminal 2"]
+  }
+}

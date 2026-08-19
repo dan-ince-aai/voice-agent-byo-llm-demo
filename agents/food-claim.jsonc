@@ -1,0 +1,67 @@
+// Showcase: the web half of a delivery support line. A browser call, and the
+// evidence is photographs.
+//
+// This is the agent behind `npm run byo`, which serves an app at
+// localhost:3200: the call and the camera on one screen. The agent asks for a
+// picture, the app sends it, and the endpoint tells the agent what it shows.
+//
+// It has no tools, and that is deliberate. A keypad check would be the obvious
+// way to prove who is calling, and the API refuses the session if you try it
+// here:
+//
+//   tool 'verify_card' collects 'last_four' from the phone keypad (DTMF),
+//   which only exists on telephony calls. This is a WebSocket session, so the
+//   value could never be collected.
+//
+// The phone version of this agent, keypad and all, is agents/byo-llm-local.jsonc.
+//
+// Both ${VARS} are written by `npm run byo`: the tunnel URL is new every run
+// and the key is generated, so publishing this by hand stops and says they are
+// missing. Start the server first.
+//
+// Run it:  npm run byo   then open http://localhost:3200
+// Try it:  my order arrived spilled → send a photo → send the label
+//
+// https://www.assemblyai.com/docs/voice-agents/voice-agent-api/connect-your-own-llm
+{
+  "name": "Food claim showcase",
+
+  // Read by the model in model mode, ignored in rules mode. It describes the
+  // same job the rules do, so flipping the switch mid-call does not change
+  // what the agent is.
+  "system_prompt": "You take problem reports for Assembly Eats. The order is 4821 from Sunrise Tacos, $32.40, delivered 18 minutes ago by Priya.\n\nSpeak the way a good phone agent does: one short sentence. Two only if the second one is doing work. No preamble, no recapping what they just said, no offering things nobody asked for. Never use exclamation marks.\n\nYou settle claims on photographs. Ask what went wrong, then for a photo of what arrived, then for one of the label on the bag. You are told what each photo shows: say the one thing you can see in it, then ask for the next photo.\n\nTwo photos settle it. This account has had two refunds in thirty days, so say a reviewer takes it and they will hear tomorrow. Do not promise an instant refund, do not ask for card details, and if they push before the photos are in, name the missing one in a handful of words.",
+  "greeting": "Assembly Eats. I have your Sunrise Tacos order. What went wrong?",
+
+  "voice": { "voice_id": "jane" },
+
+  "input": {
+    // Accuracy over speed on the transcription leg. The reply costs a fifth of
+    // a millisecond in rules mode, so this spends time the call had spare.
+    // https://www.assemblyai.com/docs/voice-agents/voice-agent-api/turn-detection-and-interruptions#transcription-mode
+    "transcription_mode": "max_accuracy",
+
+    // English only. Left open, the transcriber keeps a door ajar for other
+    // languages, which is a door a misheard word can walk through.
+    // https://www.assemblyai.com/docs/voice-agents/voice-agent-api/supported-languages
+    "language_codes": ["en"],
+
+    // Built for someone holding a phone at arm's length in a kitchen, not
+    // a headset. 0.9 is aggressive: it keeps the loudest voice and drops
+    // the room, at the cost of clipping a genuinely quiet speaker.
+    // https://www.assemblyai.com/docs/voice-agents/voice-agent-api/noise-suppression
+    "voice_focus": "far-field",
+    "voice_focus_threshold": 0.9,
+    "keyterms": ["Assembly Eats", "Sunrise Tacos", "order 4821", "Priya", "al pastor", "horchata"]
+  },
+
+  "llm": [
+    {
+      // https://<something>.trycloudflare.com/v1, from `npm run byo`. Even a
+      // browser session calls this from AssemblyAI's servers, so it has to be
+      // https and publicly reachable: localhost is not.
+      "base_url": "${BYO_LLM_URL}",
+      "model": "assembly-rules",
+      "api_key": "${BYO_LLM_KEY}"
+    }
+  ]
+}

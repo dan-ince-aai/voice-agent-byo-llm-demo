@@ -1,0 +1,39 @@
+// The same agent with the llm block taken out, so AssemblyAI's own model
+// answers instead of your endpoint. Published alongside food-claim.jsonc by
+// `npm run byo`, and the page switches between the two mid-call: same voice,
+// same prompt, same photos, and the only difference is who writes the words.
+//
+// Nothing here needs a variable, because nothing here points at your laptop.
+//
+// https://www.assemblyai.com/docs/voice-agents/voice-agent-api/create-agent
+{
+  "name": "Food claim, managed model",
+
+  // Read by the model in model mode, ignored in rules mode. It describes the
+  // same job the rules do, so flipping the switch mid-call does not change
+  // what the agent is.
+  "system_prompt": "You take problem reports for Assembly Eats. The order is 4821 from Sunrise Tacos, $32.40, delivered 18 minutes ago by Priya.\n\nSpeak the way a good phone agent does: one short sentence. Two only if the second one is doing work. No preamble, no recapping what they just said, no offering things nobody asked for. Never use exclamation marks.\n\nYou settle claims on photographs. Ask what went wrong, then for a photo of what arrived, then for one of the label on the bag. You are told what each photo shows: say the one thing you can see in it, then ask for the next photo.\n\nTwo photos settle it. This account has had two refunds in thirty days, so say a reviewer takes it and they will hear tomorrow. Do not promise an instant refund, do not ask for card details, and if they push before the photos are in, name the missing one in a handful of words.",
+  "greeting": "Assembly Eats. I have your Sunrise Tacos order. What went wrong?",
+
+  "voice": { "voice_id": "jane" },
+
+  "input": {
+    // Accuracy over speed on the transcription leg. The reply costs a fifth of
+    // a millisecond in rules mode, so this spends time the call had spare.
+    // https://www.assemblyai.com/docs/voice-agents/voice-agent-api/turn-detection-and-interruptions#transcription-mode
+    "transcription_mode": "max_accuracy",
+
+    // English only. Left open, the transcriber keeps a door ajar for other
+    // languages, which is a door a misheard word can walk through.
+    // https://www.assemblyai.com/docs/voice-agents/voice-agent-api/supported-languages
+    "language_codes": ["en"],
+
+    // Built for someone holding a phone at arm's length in a kitchen, not
+    // a headset. 0.9 is aggressive: it keeps the loudest voice and drops
+    // the room, at the cost of clipping a genuinely quiet speaker.
+    // https://www.assemblyai.com/docs/voice-agents/voice-agent-api/noise-suppression
+    "voice_focus": "far-field",
+    "voice_focus_threshold": 0.9,
+    "keyterms": ["Assembly Eats", "Sunrise Tacos", "order 4821", "Priya", "al pastor", "horchata"]
+  }
+}

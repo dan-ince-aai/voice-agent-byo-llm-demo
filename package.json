@@ -1,0 +1,13 @@
+{
+  "name": "voice-agent-byo-llm-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A voice agent whose model is your own endpoint, and a page where you answer it by hand",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}
